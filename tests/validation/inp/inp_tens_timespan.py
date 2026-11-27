@@ -1,9 +1,8 @@
 import os
 
-from spacy.tokens import Span
+from spacy.tokens import Span, Doc
 
 from tests.validation.inp.inp_spacy_timespan import InpSpacyOutputFile
-from tests.validation.timespan_utils import extract_year
 
 
 class InpTensOutputFile(InpSpacyOutputFile):
@@ -16,33 +15,32 @@ class InpTensOutputFile(InpSpacyOutputFile):
             entry = "|".join(
                 [
                     "input value",
-                    "matches",
-                    "start",
-                    "end",
+                    "prepared value",
+                    "label",
                 ]
             )
             csv_file.write(entry + "\n")
 
     @staticmethod
-    def write_entity_entries(filename: str, entity: Span, gateway=None):
-        InpTensOutputFile.write_timespan_entry(filename, entity.text, gateway)
+    def write_entity_entries(filename: str, doc: Doc, entity: Span, gateway=None):
+        InpTensOutputFile.write_timespan_entry(filename, doc.text, entity.text, entity.label_, gateway)
 
     @staticmethod
     def write_timespan_entry(
         filename: str,
+        doc_text: str,
         entity_text: str,
+        entity_label: str=None,
         gateway=None,
     ):
         with open(
             InpSpacyOutputFile.get_output_path(filename), "a", encoding="utf-8"
         ) as csv_file:
-            start, end, matches = extract_year(entity_text, gateway)
             entry = "|".join(
                 [
+                    doc_text,
                     entity_text,
-                    matches,
-                    start,
-                    end,
+                    entity_label,
                 ]
             )
             csv_file.write(entry + "\n")

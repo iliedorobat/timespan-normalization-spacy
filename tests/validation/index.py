@@ -14,10 +14,11 @@ from tests.validation.ronec.ronec_mock_data import ronec_example
 from tests.validation.ronec.ronec_spacy_timespan import RonecSpacyOutputFile
 from tests.validation.ronec.ronec_tens_timespan import Ronec, RonecTensOutputFile
 
-MODEL = "ro_core_news_sm"
+MODEL = "ro_core_news_lg"
 
 
 class PipelineType(Enum):
+    HEIDELTIME = "heideltime"
     SPACY = "spacy"
     TENS = "tens"
 
@@ -132,10 +133,11 @@ def validate_inp_data(dataset_type: str, pipeline_type: PipelineType=PipelineTyp
 
         for entity in doc.ents:
             if pipeline_type == PipelineType.SPACY:
-                InpTensOutputFile.write_entity_entries(dataset_type + "_raw", entity, gateway)
+                # TODO: rename InpTensOutputFile to InpSpacyOutputFile
+                InpTensOutputFile.write_entity_entries(dataset_type + "_raw", doc, entity, gateway)
             elif pipeline_type == PipelineType.TENS:
-                InpSpacyOutputFile.write_entity_entries(dataset_type, entity)
-
+                # TODO:
+                InpSpacyOutputFile.write_entity_entries(dataset_type, doc, entity)
 
 
 if __name__ == "__main__":

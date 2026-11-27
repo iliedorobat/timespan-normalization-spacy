@@ -1,6 +1,6 @@
 import os
 
-from spacy.tokens import Span
+from spacy.tokens import Span, Doc
 
 from temporal_normalization import TimeSeries
 
@@ -65,16 +65,17 @@ class InpSpacyOutputFile:
             csv_file.write(entry + "\n")
 
     @staticmethod
-    def write_entity_entries(filename: str, entity: Span):
+    def write_entity_entries(filename: str, doc: Doc, entity: Span):
         if isinstance(entity._.time_series, list):
             for entry in entity._.time_series:
-                InpSpacyOutputFile.write_timespan_entry(filename, entry)
+                InpSpacyOutputFile.write_timespan_entry(filename, doc.text, entry)
         else:
             InpSpacyOutputFile.write_empty_entry(filename, entity.text)
 
     @staticmethod
     def write_timespan_entry(
         filename: str,
+        doc_text: str,
         time_series: TimeSeries,
     ):
         with open(
