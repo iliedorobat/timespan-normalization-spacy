@@ -23,12 +23,13 @@ def _read_prepared_timexes(dataset_type: str, pipeline_type: PipelineType=Pipeli
 
     with open(
         InpSpacyOutputFile.get_output_path(filename), "r", encoding="utf-8"
-    ) as input_file:
-        raw_content = input_file.read().split("\n")
+    ) as csv_file:
+        raw_content = csv_file.read().split("\n")
         content = [
             value.split("|")[0]
             for i, value in enumerate(raw_content)
             if i > 0  # skip the header
+            and len(value) > 0
         ]
         return content
 
@@ -47,5 +48,5 @@ def count_missing_inp(pipeline_type: PipelineType=PipelineType.TENS):
 
 if __name__ == "__main__":
     count_missing_inp(PipelineType.HEIDELTIME)
-    # count_missing_inp(PipelineType.SPACY)
-    # count_missing_inp(PipelineType.TENS)
+    count_missing_inp(PipelineType.SPACY)
+    count_missing_inp(PipelineType.TENS)

@@ -31,7 +31,7 @@ class RonecSpacyOutputFile(RonecTensOutputFile):
         entity: Span,
         gateway=None
     ) -> None:
-        if entity.label_ in ["DATETIME", "PERIOD"]:
+        if entity.label_ in ["DATETIME", "NUMERIC_VALUE", "PERIOD"]:
             RonecSpacyOutputFile.write_timespan_entry(
                 filename, ronec_entry, ronec_timespan, entity.text, None, gateway
             )
