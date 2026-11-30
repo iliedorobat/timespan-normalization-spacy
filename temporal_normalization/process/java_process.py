@@ -6,6 +6,7 @@ import socket
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 from py4j.java_gateway import JavaGateway, GatewayParameters
 from py4j.protocol import Py4JNetworkError
@@ -16,13 +17,14 @@ from temporal_normalization.commons.print_utils import console
 _DEFAULT_GATEWAY_PORT = 25333
 
 
-def start_conn(root_path: str, max_attempts: int = 10) -> tuple[subprocess.Popen, JavaGateway]:
+def start_conn(root_path: str, max_attempts: int = 10, timeout: float = 10.0) -> tuple[subprocess.Popen, JavaGateway]:
     """
     Starts the Java temporal normalization process and establishes a Py4J gateway connection.
 
     Args:
         root_path (str): The root directory of the project.
         max_attempts (int): Maximum number of retry attempts if port binding fails.
+        timeout (float): Maximum time to wait for gateway initialization (default: 10 seconds).
 
     Returns:
         tuple[subprocess.Popen, JavaGateway]:
@@ -40,8 +42,12 @@ def start_conn(root_path: str, max_attempts: int = 10) -> tuple[subprocess.Popen
     check_java_version()
 
     jar_path = (
+        # f"{root_path}/temporal_normalization/libs/temporal-normalization-1.7-patch1.jar"
         f"{root_path}/temporal_normalization/libs/temporal-normalization-2.2.1.jar"
     )
+
+    if not Path(jar_path):
+        raise RuntimeError(f"JAR file not found at {jar_path}")
 
     gateway_port = _find_available_port(max_attempts=max_attempts)
     print(f"Starting Java Gateway on port {gateway_port}")
@@ -50,7 +56,11 @@ def start_conn(root_path: str, max_attempts: int = 10) -> tuple[subprocess.Popen
     gateway_error = threading.Event()
 
     def stdout_callback(line: str):
-        if "gateway server successfully started" in line.lower():
+        startup_indicators = [
+            "gateway server successfully started",  # temporal-normalization-2.2.1.jar
+            "gateway server started",  # temporal-normalization-1.7-patch1.jar
+        ]
+        if any(indicator in line.lower() for indicator in startup_indicators):
             gateway_started.set()
         print(line.strip())
 
@@ -71,7 +81,6 @@ def start_conn(root_path: str, max_attempts: int = 10) -> tuple[subprocess.Popen
     threading.Thread(target=drain_stream, args=(java_process.stdout, stdout_callback), daemon=True).start()
     threading.Thread(target=drain_stream, args=(java_process.stderr, stderr_callback), daemon=True).start()
 
-    timeout = 10.0
     start_time = time.monotonic()
 
     while not gateway_started.is_set():
