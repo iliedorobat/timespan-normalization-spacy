@@ -1,5 +1,5 @@
 from tests.validation.index import PipelineType
-from tests.validation.inp.inp_spacy_timespan import InpSpacyOutputFile, InpInputFile
+from tests.validation.inp.inp_spacy_timespan import InpTensOutputFile, InpInputFile
 
 
 def _read_raw_timexes(dataset_type: str):
@@ -22,7 +22,7 @@ def _read_prepared_timexes(dataset_type: str, pipeline_type: PipelineType=Pipeli
         filename += "_raw"
 
     with open(
-        InpSpacyOutputFile.get_output_path(filename), "r", encoding="utf-8"
+        InpTensOutputFile.get_output_path(filename), "r", encoding="utf-8"
     ) as csv_file:
         raw_content = csv_file.read().split("\n")
         content = [

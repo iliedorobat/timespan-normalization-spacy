@@ -2,13 +2,13 @@ import os
 
 from spacy.tokens import Span, Doc
 
-from tests.validation.inp.inp_spacy_timespan import InpSpacyOutputFile
+from tests.validation.inp.inp_spacy_timespan import InpTensOutputFile
 
 
-class InpTensOutputFile(InpSpacyOutputFile):
+class InpSpacyOutputFile(InpTensOutputFile):
     @staticmethod
     def write_header(filename: str) -> None:
-        path = InpSpacyOutputFile.get_output_path(filename)
+        path = InpTensOutputFile.get_output_path(filename)
         os.makedirs(os.path.dirname(path), exist_ok=True)
 
         with open(path, "w", encoding="utf-8") as csv_file:
@@ -23,7 +23,7 @@ class InpTensOutputFile(InpSpacyOutputFile):
 
     @staticmethod
     def write_entity_entries(filename: str, doc: Doc, entity: Span, gateway=None):
-        InpTensOutputFile.write_timespan_entry(filename, doc.text, entity.text, entity.label_, gateway)
+        InpSpacyOutputFile.write_timespan_entry(filename, doc.text, entity.text, entity.label_, gateway)
 
     @staticmethod
     def write_timespan_entry(
@@ -34,7 +34,7 @@ class InpTensOutputFile(InpSpacyOutputFile):
         gateway=None,
     ):
         with open(
-            InpSpacyOutputFile.get_output_path(filename), "a", encoding="utf-8"
+            InpTensOutputFile.get_output_path(filename), "a", encoding="utf-8"
         ) as csv_file:
             entry = "|".join(
                 [

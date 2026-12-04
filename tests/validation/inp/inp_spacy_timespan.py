@@ -22,7 +22,7 @@ class InpInputFile:
             return content.split("\n")
 
 
-class InpSpacyOutputFile:
+class InpTensOutputFile:
     @staticmethod
     def get_output_path(filename: str) -> str:
         path = f"{os.getcwd()}/tests/validation/files/output/inp_{filename}.csv"
@@ -32,7 +32,7 @@ class InpSpacyOutputFile:
 
     @staticmethod
     def write_header(filename: str) -> None:
-        path = InpSpacyOutputFile.get_output_path(filename)
+        path = InpTensOutputFile.get_output_path(filename)
         os.makedirs(os.path.dirname(path), exist_ok=True)
 
         with open(path, "w", encoding="utf-8") as csv_file:
@@ -52,7 +52,7 @@ class InpSpacyOutputFile:
         entity_text: str,
     ):
         with open(
-            InpSpacyOutputFile.get_output_path(filename), "a", encoding="utf-8"
+            InpTensOutputFile.get_output_path(filename), "a", encoding="utf-8"
         ) as csv_file:
             entry = "|".join(
                 [
@@ -68,9 +68,9 @@ class InpSpacyOutputFile:
     def write_entity_entries(filename: str, doc: Doc, entity: Span):
         if isinstance(entity._.time_series, list):
             for entry in entity._.time_series:
-                InpSpacyOutputFile.write_timespan_entry(filename, doc.text, entry)
+                InpTensOutputFile.write_timespan_entry(filename, doc.text, entry)
         else:
-            InpSpacyOutputFile.write_empty_entry(filename, entity.text)
+            InpTensOutputFile.write_empty_entry(filename, entity.text)
 
     @staticmethod
     def write_timespan_entry(
@@ -79,7 +79,7 @@ class InpSpacyOutputFile:
         time_series: TimeSeries,
     ):
         with open(
-            InpSpacyOutputFile.get_output_path(filename), "a", encoding="utf-8"
+            InpTensOutputFile.get_output_path(filename), "a", encoding="utf-8"
         ) as csv_file:
             entry = "|".join(
                 [

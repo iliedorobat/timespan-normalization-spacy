@@ -8,8 +8,8 @@ from datasets import load_dataset
 
 from temporal_normalization import start_conn, close_conn
 from tests.model import load_model
-from tests.validation.inp.inp_spacy_timespan import InpInputFile, InpSpacyOutputFile
-from tests.validation.inp.inp_tens_timespan import InpTensOutputFile
+from tests.validation.inp.inp_spacy_timespan import InpInputFile, InpTensOutputFile
+from tests.validation.inp.inp_tens_timespan import InpSpacyOutputFile
 from tests.validation.ronec.ronec_mock_data import ronec_example
 from tests.validation.ronec.ronec_spacy_timespan import RonecSpacyOutputFile
 from tests.validation.ronec.ronec_tens_timespan import Ronec, RonecTensOutputFile
@@ -122,9 +122,9 @@ def validate_ronec_corpus(dataset_type: str, pipeline_type: PipelineType=Pipelin
 @gateway_support
 def validate_inp_data(dataset_type: str, pipeline_type: PipelineType=PipelineType.TENS, *, nlp=None, gateway=None):
     if pipeline_type == PipelineType.SPACY:
-        InpTensOutputFile.write_header(dataset_type + "_raw")
+        InpSpacyOutputFile.write_header(dataset_type + "_raw")
     elif pipeline_type == PipelineType.TENS:
-        InpSpacyOutputFile.write_header(dataset_type)
+        InpTensOutputFile.write_header(dataset_type)
     raw_timespans = InpInputFile.read_file(dataset_type)
 
     for i, raw_timespan in enumerate(raw_timespans):
@@ -133,11 +133,9 @@ def validate_inp_data(dataset_type: str, pipeline_type: PipelineType=PipelineTyp
 
         for entity in doc.ents:
             if pipeline_type == PipelineType.SPACY:
-                # TODO: rename InpTensOutputFile to InpSpacyOutputFile
-                InpTensOutputFile.write_entity_entries(dataset_type + "_raw", doc, entity, gateway)
+                InpSpacyOutputFile.write_entity_entries(dataset_type + "_raw", doc, entity, gateway)
             elif pipeline_type == PipelineType.TENS:
-                # TODO:
-                InpSpacyOutputFile.write_entity_entries(dataset_type, doc, entity)
+                InpTensOutputFile.write_entity_entries(dataset_type, doc, entity)
 
 
 if __name__ == "__main__":
