@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="temporal_normalization_spacy",
-    version="2.3.0",
+    version="2.4.0",
     author="Ilie Cristian Dorobat",
     author_email="ic.dorobat@gmail.com",
     description="A spaCy plugin for temporal normalization and extraction of "
