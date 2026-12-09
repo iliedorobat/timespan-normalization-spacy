@@ -1,5 +1,6 @@
 import os
-from pathlib import Path
+
+from spacy.tokens import Span, Doc
 
 from temporal_normalization import TimeSeries
 
@@ -7,7 +8,7 @@ from temporal_normalization import TimeSeries
 class InpInputFile:
     @staticmethod
     def get_input_path(dataset_type: str) -> str:
-        path = f"{str(Path(__file__).resolve().parent)}/files/input/timespan_{dataset_type}.txt"
+        path = f"{os.getcwd()}/tests/validation/files/input/timespan_{dataset_type}.txt"
         os.makedirs(os.path.dirname(path), exist_ok=True)
 
         return path
@@ -21,17 +22,17 @@ class InpInputFile:
             return content.split("\n")
 
 
-class InpOutputFile:
+class InpTensOutputFile:
     @staticmethod
-    def get_output_path(dataset_type: str) -> str:
-        path = f"{str(Path(__file__).resolve().parent)}/files/output/inp_{dataset_type}.csv"
+    def get_output_path(filename: str) -> str:
+        path = f"{os.getcwd()}/tests/validation/files/output/inp_{filename}.csv"
         os.makedirs(os.path.dirname(path), exist_ok=True)
 
         return path
 
     @staticmethod
-    def write_header(dataset_type: str) -> None:
-        path = InpOutputFile.get_output_path(dataset_type)
+    def write_header(filename: str) -> None:
+        path = InpTensOutputFile.get_output_path(filename)
         os.makedirs(os.path.dirname(path), exist_ok=True)
 
         with open(path, "w", encoding="utf-8") as csv_file:
@@ -47,11 +48,11 @@ class InpOutputFile:
 
     @staticmethod
     def write_empty_entry(
-        dataset_type: str,
+        filename: str,
         entity_text: str,
     ):
         with open(
-            InpOutputFile.get_output_path(dataset_type), "a", encoding="utf-8"
+            InpTensOutputFile.get_output_path(filename), "a", encoding="utf-8"
         ) as csv_file:
             entry = "|".join(
                 [
@@ -64,12 +65,21 @@ class InpOutputFile:
             csv_file.write(entry + "\n")
 
     @staticmethod
+    def write_entity_entries(filename: str, doc: Doc, entity: Span):
+        if isinstance(entity._.time_series, list):
+            for entry in entity._.time_series:
+                InpTensOutputFile.write_timespan_entry(filename, doc.text, entry)
+        else:
+            InpTensOutputFile.write_empty_entry(filename, entity.text)
+
+    @staticmethod
     def write_timespan_entry(
-        dataset_type: str,
+        filename: str,
+        doc_text: str,
         time_series: TimeSeries,
     ):
         with open(
-            InpOutputFile.get_output_path(dataset_type), "a", encoding="utf-8"
+            InpTensOutputFile.get_output_path(filename), "a", encoding="utf-8"
         ) as csv_file:
             entry = "|".join(
                 [

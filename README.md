@@ -23,7 +23,7 @@ quality and reliability of date-related information extracted from text.
         <th>Examples of Temporal Expressions*</th>
     </tr>
     <tr>
-        <td>dates</td>
+        <td>DATE</td>
         <td>
             YMD: 1881-08-31; 1857 mai 10; etc.<br/>
             DMY: 09.11.1518; 1 noiembrie 1624; etc.<br/>
@@ -31,15 +31,16 @@ quality and reliability of date-related information extracted from text.
         </td>
     </tr>
     <tr>
-        <td>timespans</td>
-        <td>
-            centuries: s:; sc; se.; sec; sec.; secol; secolele; secolul; sex.<br/>
-            millenniums: mil; mil.; mileniul; mileniului; mileniile
-        </td>
+        <td>YEAR</td>
+        <td>1534; (1)931; [1833]; aproximativ 1834; cca. 1420; etc.</td>
     </tr>
     <tr>
-        <td>years</td>
-        <td>77; 78; 1652; [1873]; aproximativ 1834; cca. 1420; etc.</td>
+        <td>CENTURY</td>
+        <td>s: xviii; sec ii p.chr.; secol xix; secolele ii-iii; etc.</td>
+    </tr>
+    <tr>
+        <td>MILLENNIUM</td>
+        <td>mil iii; mil. 5 a.chr.; mileniul v a.chr.; a mileniului v a.chr.; etc.</td>
     </tr>
 </table>
 * The values are mentioned in the reference language – Romanian language
@@ -77,7 +78,7 @@ import spacy
 from temporal_normalization.commons.print_utils import console
 
 LANG = "ro"
-MODEL = "ro_core_news_sm"
+MODEL = "ro_core_news_sm "
 TEXT_RO = ("Sec al II-lea a.ch. a fost o perioadă de mari schimbări. "
            "În secolul XX, tehnologia a avansat semnificativ. "
            "Sec. 21 este adesea asociat cu globalizarea rapidă.")
